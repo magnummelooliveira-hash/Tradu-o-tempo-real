@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tradutor Profissional PT → EN | Voz e Texto</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: linear-gradient(145deg, #0f172a 0%, #1e40af 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      max-width: 700px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2563eb, #1e3a8a);
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: white;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .content {
+      padding: 28px 24px;
+    }
+
+    .input-area {
+      margin-bottom: 24px;
+    }
+
+    .label {
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-mic {
+      background: #16a34a;
+      color: white;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-mic:hover {
+      background: #15803d;
+      transform: scale(1.02);
+    }
+
+    .btn-mic.listening {
+      background: #dc2626;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-translate {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-translate:hover {
+      background: #1d4ed8;
+      transform: scale(1.02);
+    }
+
+    .btn-translate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-speak {
+      background: #8b5cf6;
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-speak:hover {
+      background: #7c3aed;
+      transform: scale(1.02);
+    }
+
+    .btn-speak:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-area {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 8px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .result-header span {
+      font-weight: 600;
+      color: #2563eb;
+      font-size: 0.85rem;
+    }
+
+    .copy-btn {
+      background: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .result-text {
+      min-height: 80px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .status {
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+      padding: 10px;
+      background: #f1f5f9;
+      border-radius: 40px;
+    }
+
+    .listening-badge {
+      display: inline-block;
+      background: #ef4444;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      margin-left: 8px;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .audio-controls button {
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .audio-controls button:hover {
+      background: #cbd5e1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 24px 20px;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 500px) {
+      .content {
+        padding: 20px;
+      }
+      .button-group {
+        flex-direction: column;
+      }
+      .header h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>
+      <span>🎙️</span> VoiceTranslate Pro
+      <span>🇧🇷→🇺🇸</span>
+    </h1>
+    <p>Fale em português · Tradução instantânea para inglês com áudio</p>
+  </div>
+
+  <div class="content">
+    <div class="input-area">
+      <div class="label">
+        📝 Texto em português
+      </div>
+      <textarea id="inputText" placeholder="Digite ou fale algo em português...&#10;Exemplo: Eu gostaria de reservar um voo para Miami."></textarea>
+    </div>
+
+    <div class="button-group">
+      <button id="micButton" class="btn-mic">🎤 Falar Agora</button>
+      <button id="translateButton" class="btn-translate">🔄 Traduzir e Falar</button>
+    </div>
+
+    <div class="result-area">
+      <div class="result-header">
+        <span>✨ Tradução para Inglês</span>
+        <button id="copyButton" class="copy-btn">📋 Copiar</button>
+      </div>
+      <div class="result-text" id="resultText">
+        Aguardando tradução...
+      </div>
+      <div class="audio-controls">
+        <button id="speakButton" class="btn-speak" style="background:#8b5cf6; color:white;">🔊 Ouvir Tradução</button>
+        <button id="stopSpeakButton" style="background:#ef4444; color:white;">⏹️ Parar</button>
+      </div>
+    </div>
+
+    <div class="status" id="statusMessage">
+      🎤 Clique no microfone e fale em português
+    </div>
+  </div>
+  <footer>
+    🔒 Reconhecimento de voz local · Tradução via API · Funciona no Chrome, Edge, Safari
+  </footer>
+</div>
+
+<script>
+  // Elementos do DOM
+  const inputText = document.getElementById('inputText');
+  const resultText = document.getElementById('resultText');
+  const micButton = document.getElementById('micButton');
+  const translateButton = document.getElementById('translateButton');
+  const copyButton = document.getElementById('copyButton');
+  const speakButton = document.getElementById('speakButton');
+  const stopSpeakButton = document.getElementById('stopSpeakButton');
+  const statusMessage = document.getElementById('statusMessage');
+
+  // Variáveis de controle
+  let recognition = null;
+  let isListening = false;
+  let isTranslating = false;
+  let synth = window.speechSynthesis;
+  let currentUtterance = null;
+  let voicesLoaded = false;
+  let englishVoice = null;
+
+  // Carregar vozes disponíveis
+  function loadVoices() {
+    return new Promise((resolve) => {
+      if (voicesLoaded) {
+        resolve(englishVoice);
+        return;
+      }
+      
+      const load = () => {
+        const voices = synth.getVoices();
+        // Procurar por uma voz feminina americana natural
+        englishVoice = voices.find(voice => 
+          voice.lang === 'en-US' && voice.name.includes('Google') || 
+          voice.lang === 'en-US' && voice.name.includes('Samantha') ||
+          voice.lang === 'en-US' && voice.name.includes('Female')
+        ) || voices.find(voice => voice.lang === 'en-US');
+        
+        voicesLoaded = true;
+        resolve(englishVoice);
+      };
+      
+      if (synth.getVoices().length > 0) {
+        load();
+      } else {
+        synth.addEventListener('voiceschanged', load);
+      }
+    });
+  }
+
+  // Função melhorada para falar em inglês (ativa por interação do usuário)
+  async function speakEnglish(text, autoPlay = true) {
+    if (!text || text.trim() === '' || text === 'Aguardando tradução...' || text.includes('⚠️') || text.includes('❌')) {
+      statusMessage.innerText = '⚠️ Não há tradução válida para ouvir.';
+      return false;
+    }
+    
+    // Cancela qualquer fala em andamento
+    if (synth) {
+      synth.cancel();
+      currentUtterance = null;
+    }
+    
+    // Aguarda vozes carregarem
+    await loadVoices();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.92;
+    utterance.pitch = 1.0;
+    utterance.volume = 1;
+    
+    // Aplica a voz encontrada
+    if (englishVoice) {
+      utterance.voice = englishVoice;
+    }
+    
+    currentUtterance = utterance;
+    
+    // Eventos de feedback
+    utterance.onstart = () => {
+      statusMessage.innerHTML = '🔊 Falando em inglês... <span class="listening-badge">🔴 ÁUDIO</span>';
+      speakButton.innerHTML = '⏳ Falando...';
+      speakButton.disabled = true;
+    };
+    
+    utterance.onend = () => {
+      statusMessage.innerText = '✅ Áudio concluído! Pronto para nova tradução.';
+      speakButton.innerHTML = '🔊 Ouvir Tradução';
+      speakButton.disabled = false;
+      currentUtterance = null;
+    };
+    
+    utterance.onerror = (event) => {
+      console.error('Erro no áudio:', event);
+      statusMessage.innerText = '⚠️ Erro ao reproduzir áudio. Tente novamente.';
+      speakButton.innerHTML = '🔊 Ouvir Tradução';
+      speakButton.disabled = false;
+      currentUtterance = null;
+    };
+    
+    // Importante: O navegador só permite áudio após interação do usuário
+    // O clique no botão já garante isso, mas para tradução automática também funciona
+    if (autoPlay) {
+      try {
+        synth.speak(utterance);
+        return true;
+      } catch (error) {
+        console.error('Erro ao falar:', error);
+        statusMessage.innerText = '❌ Erro no áudio. Clique no botão "Ouvir Tradução".';
+        speakButton.disabled = false;
+        return false;
+      }
+    }
+    return true;
+  }
+  
+  // Parar áudio
+  function stopSpeaking() {
+    if (synth) {
+      synth.cancel();
+      currentUtterance = null;
+      statusMessage.innerText = '⏹️ Áudio interrompido.';
+      speakButton.innerHTML = '🔊 Ouvir Tradução';
+      speakButton.disabled = false;
+    }
+  }
+
+  // Função de tradução usando API do Google
+  async function translateText(text) {
+    if (!text || text.trim() === '') {
+      return null;
+    }
+    
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&q=${encodeURIComponent(text)}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Erro na conexão com o tradutor');
+      }
+      
+      const data = await response.json();
+      let translation = '';
+      
+      if (data && data[0]) {
+        for (let i = 0; i < data[0].length; i++) {
+          translation += data[0][i][0];
+        }
+      }
+      
+      return translation || 'Tradução não disponível';
+    } catch (error) {
+      console.error('Erro na tradução:', error);
+      statusMessage.innerText = '❌ Erro na tradução. Verifique sua internet.';
+      return null;
+    }
+  }
+
+  // Função principal de traduzir + falar
+  async function translateAndSpeak() {
+    const originalText = inputText.value.trim();
+    
+    if (!originalText) {
+      statusMessage.innerText = '⚠️ Digite ou fale algum texto em português primeiro.';
+      resultText.innerText = '⚠️ Nenhum texto para traduzir.';
+      return;
+    }
+    
+    if (isTranslating) {
+      statusMessage.innerText = '⏳ Tradução em andamento, aguarde...';
+      return;
+    }
+    
+    isTranslating = true;
+    translateButton.disabled = true;
+    translateButton.innerHTML = '⏳ Traduzindo...';
+    statusMessage.innerText = '🔄 Traduzindo texto para inglês...';
+    
+    try {
+      const translation = await translateText(originalText);
+      
+      if (translation) {
+        resultText.innerText = translation;
+        statusMessage.innerText = '✅ Tradução concluída! Falando em inglês...';
+        // Aguarda um momento antes de falar para garantir que o DOM atualizou
+        setTimeout(() => {
+          speakEnglish(translation, true);
+        }, 200);
+      } else {
+        resultText.innerText = '❌ Falha na tradução. Tente novamente.';
+        statusMessage.innerText = '❌ Erro ao traduzir.';
+      }
+    } catch (error) {
+      console.error(error);
+      resultText.innerText = '❌ Erro inesperado. Recarregue a página.';
+      statusMessage.innerText = '❌ Erro de rede ou serviço.';
+    } finally {
+      isTranslating = false;
+      translateButton.disabled = false;
+      translateButton.innerHTML = '🔄 Traduzir e Falar';
+    }
+  }
+
+  // Função para iniciar reconhecimento de voz
+  function startVoiceRecognition() {
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (!SpeechRecognitionAPI) {
+      statusMessage.innerText = '❌ Seu navegador não suporta reconhecimento de voz. Use Chrome, Edge ou Safari.';
+      alert('Reconhecimento de voz não suportado. Recomendamos Google Chrome.');
+      return;
+    }
+    
+    if (isListening && recognition) {
+      stopVoiceRecognition();
+      return;
+    }
+    
+    // Para qualquer áudio em andamento
+    stopSpeaking();
+    
+    recognition = new SpeechRecognitionAPI();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = () => {
+      isListening = true;
+      micButton.classList.add('listening');
+      micButton.innerHTML = '⏹️ Ouvindo... Fale agora';
+      statusMessage.innerHTML = '🎙️ Ouvindo... Fale algo em português <span class="listening-badge">🔴 ATIVO</span>';
+    };
+    
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      inputText.value = transcript;
+      statusMessage.innerText = `🎤 Reconhecido: "${transcript.substring(0, 50)}" → traduzindo...`;
+      
+      // Traduz automaticamente
+      setTimeout(() => {
+        translateAndSpeak();
+      }, 100);
+    };
+    
+    recognition.onerror = (event) => {
+      console.error('Erro no reconhecimento:', event.error);
+      
+      let errorMsg = '';
+      switch(event.error) {
+        case 'no-speech':
+          errorMsg = '🎤 Nenhuma fala detectada. Tente novamente.';
+          break;
+        case 'audio-capture':
+          errorMsg = '❌ Microfone não encontrado. Verifique as permissões.';
+          break;
+        case 'not-allowed':
+          errorMsg = '🔇 Permissão do microfone negada. Permita o acesso nas configurações do navegador.';
+          break;
+        default:
+          errorMsg = `🎙️ Erro: ${event.error}. Tente novamente.`;
+      }
+      
+      statusMessage.innerHTML = errorMsg;
+      stopVoiceRecognition();
+    };
+    
+    recognition.onend = () => {
+      stopVoiceRecognition();
+    };
+    
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error('Erro ao iniciar:', error);
+      statusMessage.innerText = '❌ Não foi possível iniciar o microfone. Recarregue a página.';
+      stopVoiceRecognition();
+    }
+  }
+  
+  function stopVoiceRecognition() {
+    if (recognition) {
+      try {
+        recognition.abort();
+      } catch(e) {}
+      recognition = null;
+    }
+    isListening = false;
+    micButton.classList.remove('listening');
+    micButton.innerHTML = '🎤 Falar Agora';
+    
+    if (!statusMessage.innerText.includes('✅') && !statusMessage.innerText.includes('❌') && !statusMessage.innerText.includes('Áudio')) {
+      statusMessage.innerText = '🎤 Microfone desligado. Clique em "Falar" para usar voz.';
+    }
+  }
+  
+  // Função para copiar tradução
+  async function copyTranslation() {
+    const translation = resultText.innerText;
+    
+    if (!translation || translation === 'Aguardando tradução...' || translation.includes('⚠️') || translation.includes('❌')) {
+      statusMessage.innerText = '📋 Nada para copiar. Traduza um texto primeiro.';
+      return;
+    }
+    
+    try {
+      await navigator.clipboard.writeText(translation);
+      statusMessage.innerText = '📋 Tradução copiada para a área de transferência!';
+      
+      const originalText = copyButton.innerHTML;
+      copyButton.innerHTML = '✅ Copiado!';
+      setTimeout(() => {
+        copyButton.innerHTML = originalText;
+      }, 1500);
+    } catch (err) {
+      statusMessage.innerText = '❌ Não foi possível copiar. Selecione manualmente.';
+    }
+  }
+  
+  // Event Listeners
+  micButton.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (isTranslating) {
+      statusMessage.innerText = '⏳ Aguarde a tradução terminar antes de usar o microfone.';
+      return;
+    }
+    startVoiceRecognition();
+  });
+  
+  translateButton.addEventListener('click', async (e) => {
+    e.preventDefault();
+    
+    if (isListening) {
+      stopVoiceRecognition();
+      await new Promise(r => setTimeout(r, 200));
+    }
+    
+    translateAndSpeak();
+  });
+  
+  speakButton.addEventListener('click', (e) => {
+    e.preventDefault();
+    const translation = resultText.innerText;
+    if (translation && translation !== 'Aguardando tradução...' && !translation.includes('⚠️') && !translation.includes('❌')) {
+      speakEnglish(translation, true);
+    } else {
+      statusMessage.innerText = '⚠️ Nenhuma tradução disponível para ouvir.';
+    }
+  });
+  
+  stopSpeakButton.addEventListener('click', (e) => {
+    e.preventDefault();
+    stopSpeaking();
+  });
+  
+  copyButton.addEventListener('click', copyTranslation);
+  
+  inputText.addEventListener('input', () => {
+    if (!isTranslating && !isListening) {
+      statusMessage.innerText = '✏️ Editando texto. Clique em "Traduzir" quando quiser.';
+    }
+  });
+  
+  // Pré-carregar vozes na primeira interação do usuário
+  document.body.addEventListener('click', () => {
+    loadVoices().catch(console.error);
+  }, { once: true });
+  
+  // Cancela ao sair
+  window.addEventListener('beforeunload', () => {
+    if (synth) {
+      synth.cancel();
+    }
+    if (recognition) {
+      try { recognition.abort(); } catch(e) {}
+    }
+  });
+  
+  // Mensagem inicial
+  setTimeout(() => {
+    if (statusMessage.innerText.includes('Clique')) {
+      statusMessage.innerText = '🎤 Pronto para usar! Fale ou digite em português.';
+    }
+  }, 1000);
+</script>
+</body>
+</html>
